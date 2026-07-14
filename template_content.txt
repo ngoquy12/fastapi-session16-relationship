@@ -1,0 +1,28 @@
+Chào mừng các em đã quay trở lại với hệ thống Elearning của Rikkei Education, trong nội dung bài học này, chúng ta sẽ cùng nhau tìm hiểu về quan hệ giữa các bảng trong cơ sở dữ liệu quan hệ RDBMS.
+**[Giảng viên hướng mắt về phía camera, nét mặt nghiêm túc]**
+Trong thực tế, khi thiết kế cơ sở dữ liệu, một sai lầm phổ biến là cố gắng gộp chung toàn bộ thông tin của nhiều đối tượng khác nhau vào một bảng duy nhất. Hãy tưởng tượng một hệ thống quản lý đào tạo lưu trữ thông tin Sinh viên, Điểm số và Môn học trên cùng một bảng. Cách thiết kế này sẽ dẫn đến bốn vấn đề nghiêm trọng. Thứ nhất là dư thừa dữ liệu, khi thông tin cá nhân của sinh viên bị lặp lại ở mỗi dòng đăng ký môn học, gây lãng phí tài nguyên lưu trữ. Thứ hai là lỗi cập nhật; nếu một sinh viên thay đổi số điện thoại, hệ thống phải cập nhật ở tất cả các dòng liên quan, rất dễ dẫn đến bất nhất dữ liệu. Thứ ba là lỗi xóa; khi xóa một lớp học, thông tin của sinh viên duy nhất thuộc lớp đó cũng có nguy cơ bị biến mất hoàn toàn khỏi hệ thống. Cuối cùng, hiệu năng hệ thống sẽ suy giảm nghiêm trọng khi thực hiện các câu lệnh lọc và thống kê trên một bảng dữ liệu khổng lồ chứa hàng trăm cột thông tin.
+Để giải quyết triệt để những hạn chế này, giải pháp tối ưu là chuẩn hóa dữ liệu. Chuẩn hóa là quá trình phân tích và tổ chức lại cấu trúc cơ sở dữ liệu nhằm giảm thiểu tối đa hiện tượng dư thừa và loại bỏ các dị thường dữ liệu. Quy trình này gồm ba bước cơ bản: đầu tiên là tách dữ liệu thành các bảng độc lập tương ứng với từng thực thể riêng biệt; tiếp theo là xác định các khóa ngoại để thiết lập mối liên kết giữa các bảng; và cuối cùng là áp dụng các ràng buộc để đảm bảo tính toàn vẹn tham chiếu.
+Bây giờ chúng ta cùng chuyển sang phần tiếp theo, đó là phân tích ba loại quan hệ cơ bản trong thiết kế cơ sở dữ liệu.
+Mối quan hệ đầu tiên là quan hệ Một - Một. Trong mối quan hệ này, một bản ghi ở bảng A chỉ liên kết với duy nhất một bản ghi ở bảng B và ngược lại. Một ví dụ điển hình là mối quan hệ giữa Sinh viên và Thẻ sinh viên.
+Mối quan hệ thứ hai và cũng là phổ biến nhất là quan hệ Một - Nhiều. Ở dạng quan hệ này, một bản ghi trong bảng cha có thể liên kết với nhiều bản ghi trong bảng con, nhưng một bản ghi ở bảng con chỉ thuộc về một bản ghi duy nhất ở bảng chi tiết. Ví dụ, một Khoa đào tạo có thể có nhiều Sinh viên theo học, nhưng mỗi Sinh viên chỉ thuộc về một Khoa duy nhất.
+Mối quan hệ thứ ba là quan hệ Nhiều - Nhiều. Mối quan hệ này xảy ra khi nhiều bản ghi ở bảng A có thể liên kết với nhiều bản ghi ở bảng B. Ví dụ, một Sinh viên có thể đăng ký nhiều Môn học, và một Môn học cũng có thể được đăng ký bởi nhiều Sinh viên. Đối với quan hệ Nhiều - Nhiều, chúng ta bắt buộc phải sử dụng một bảng trung gian để lưu trữ mối liên kết này.
+Để thực hiện liên kết giữa các bảng, chúng ta cần hiểu rõ hai khái niệm cốt lõi: Khóa chính và Khóa ngoại. Khóa chính là một hoặc một nhóm thuộc tính dùng để định danh duy nhất cho mỗi bản ghi trong bảng. Khóa ngoại là thuộc tính của một bảng nhưng lại trỏ trực tiếp đến khóa chính của một bảng khác, đóng vai trò làm sợi dây liên kết vật lý cũng như bảo vệ tính toàn vẹn tham chiếu giữa hai bảng dữ liệu.
+Hãy quan sát ví dụ cụ thể về cách định nghĩa mối quan hệ Một - Nhiều bằng mã nguồn SQL ngay dưới đây:
+```sql
+-- Tạo bảng Khoa với khóa chính là department_id
+CREATE TABLE Departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL
+);
+-- Tạo bảng Sinh viên chứa khóa ngoại department_id trỏ về bảng Khoa
+CREATE TABLE Students (
+    student_id INT PRIMARY KEY,
+    student_name VARCHAR(100) NOT NULL,
+    department_id INT,
+    FOREIGN KEY (department_id) REFERENCES Departments(department_id)
+);
+```
+**[Giảng viên chỉ tay vào dòng code FOREIGN KEY]**
+Như quan sát trên ví dụ, cột `department_id` của bảng `Students` được khai báo là khóa ngoại, liên kết trực tiếp tới khóa chính `department_id` của bảng `Departments`. Ràng buộc này đảm bảo rằng không thể nhập một mã khoa không tồn tại vào thông tin của sinh viên.
+Tóm lại, việc thiết kế quan hệ giữa các bảng và áp dụng kỹ thuật chuẩn hóa là điều kiện bắt buộc để xây dựng một cơ sở dữ liệu hoạt động ổn định, tránh lãng phí bộ nhớ và đảm bảo tính nhất quán của dữ liệu.
+Cảm ơn các em đã theo dõi, hẹn gặp lại trong các bài học tiếp theo.
